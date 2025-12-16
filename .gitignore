@@ -11,3 +11,7 @@ venv/
 chroma_db/
 models/
 output/
+data/
+v1_release/
+*.zip
+*.whl
