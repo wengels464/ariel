@@ -10,3 +10,5 @@ requests
 scidownl
 html2text
 psutil
+langgraph
+scikit-learn
