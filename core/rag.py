@@ -5,7 +5,11 @@ from typing import List, Dict, Any
 
 class RAGManager:
     def __init__(self):
-        self.client = chromadb.PersistentClient(path=str(config.CHROMA_DB_DIR))
+        from chromadb.config import Settings
+        self.client = chromadb.PersistentClient(
+            path=str(config.CHROMA_DB_DIR),
+            settings=Settings(allow_reset=True)
+        )
         self.collection = self.client.get_or_create_collection(name="ariel_docs")
         self.embedder = SentenceTransformer(config.EMBEDDING_MODEL_NAME)
 
@@ -33,10 +37,45 @@ class RAGManager:
             documents=texts
         )
 
-    def query(self, query_text: str, n_results: int = 5):
+    def query(self, query_text: str, n_results: int = 5, distance_threshold: float = 1.5):
+        """
+        Query the database.
+        distance_threshold: Cutoff for relevance (Lower is better for L2 distance).
+                            1.5 is loose, 1.0 is strict, 0.5 is very strict.
+        """
         query_embedding = self.embedder.encode([query_text]).tolist()
         results = self.collection.query(
             query_embeddings=query_embedding,
-            n_results=n_results
+            n_results=n_results,
+            include=['documents', 'metadatas', 'distances']
         )
-        return results
+        
+        # Filter results based on distance
+        filtered_results = {
+            'documents': [[]],
+            'metadatas': [[]],
+            'distances': [[]]
+        }
+        
+        if results['distances']:
+            for i, dist in enumerate(results['distances'][0]):
+                if dist <= distance_threshold:
+                    filtered_results['documents'][0].append(results['documents'][0][i])
+                    filtered_results['metadatas'][0].append(results['metadatas'][0][i])
+                    filtered_results['distances'][0].append(dist)
+        
+        return filtered_results
+
+    def clear_database(self) -> int:
+        """
+        Hard Reset using native ChromaDB reset.
+        """
+        try:
+            self.client.reset()
+            # We need to recreate the collection after reset
+            self.collection = self.client.get_or_create_collection(name="ariel_docs")
+            print("Database reset successfully via client.reset()")
+            return 1
+        except Exception as e:
+            print(f"Reset failed: {e}")
+            raise e

@@ -25,17 +25,18 @@ class LLMManager:
             verbose=True
         )
 
-    def complete(self, messages: list, max_tokens: int = 1024, temperature: float = 0.7):
+    def complete(self, messages: list, max_tokens: int = 2048, temperature: float = 0.7, stream: bool = False):
         """
         Generate a completion using the chat format.
         messages: List of {"role":Str, "content":Str}
+        stream: Whether to stream the response
         """
         if not self.llm:
             return "Error: Model not loaded."
             
-        response = self.llm.create_chat_completion(
+        return self.llm.create_chat_completion(
             messages=messages,
             max_tokens=max_tokens,
-            temperature=temperature
+            temperature=temperature,
+            stream=stream
         )
-        return response['choices'][0]['message']['content']
