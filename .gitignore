@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+.env
+*.db
+*.sqlite3
+.DS_Store
+chroma_db/
+models/
+output/

@@ -1,0 +1,11 @@
+streamlit
+langchain
+langchain-community
+chromadb
+sentence-transformers
+pymupdf
+ebooklib
+beautifulsoup4
+requests
+scidownl
+html2text
